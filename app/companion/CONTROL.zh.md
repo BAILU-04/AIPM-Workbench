@@ -10,9 +10,10 @@
 
 ```sh
 python3 - <<'PY'
+from pathlib import Path
 import json, subprocess, uuid
 request = {"requestId": str(uuid.uuid4()), "action": "status"}
-subprocess.run(["~/工作台/AIPM工作台/AIPM工作台.app/Contents/MacOS/AIPMWorkbench", "--companion-control", json.dumps(request)], check=True)
+subprocess.run([Path.home() / "工作台/AIPM工作台/AIPM工作台.app/Contents/MacOS/AIPMWorkbench", "--companion-control", json.dumps(request)], check=True)
 print(request["requestId"])
 PY
 ```
