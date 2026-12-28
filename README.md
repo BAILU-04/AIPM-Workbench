@@ -13,7 +13,7 @@
 
 ## Agent 完成任务，谁来验收？
 
-<a href="https://bailu-04.github.io/#case-aipm"><img align="right" width="36%" src="https://raw.githubusercontent.com/BAILU-04/BAILU-04/73940691b158fc00f038c68c26d7ba2793f04388/assets/demos/aipm.gif" alt="PRD 验收演示。比较两种待办处理规则，修改验收标准后重新确认。"></a>
+<a href="https://bailu-04.github.io/#case-aipm"><img align="right" width="36%" src="https://raw.githubusercontent.com/BAILU-04/BAILU-04/7bd3be6be1cdc8a5382a46e6f3f190a724fa9f3b/assets/demos/aipm.gif" alt="PRD 验收演示。比较两种待办处理规则，重新验收并查看两版差异。"></a>
 
 <sub><strong>柴佳丽</strong>　/　项目发起人、AI 产品经理</sub>
 
@@ -22,6 +22,8 @@
 **我设计的验收流程**　我发起了这个项目，梳理出 <strong>17 条需求</strong>，将研发拆成六个阶段。程序记录运行结果和产物，验收人看过证据后再决定继续、修改或暂停。
 
 **版本验证**　Agent Blueprint 从 V1 推进到 V2，完成两次运行，旧版输出仍可查看。静态审阅保留了 <code>needs_review</code> 标记。即使程序跑完，用户也能看见这份代码仍待复核。
+
+**亲手复核**　在网页案例中先保留缺项，再把它改成暂存。第二次验收后，[逐字对比两版验收标准](app/criteria-review.mjs)，下载带版本号的 PRD。
 
 **[打开访谈纪要验收演示 →](https://bailu-04.github.io/#case-aipm)**
 
