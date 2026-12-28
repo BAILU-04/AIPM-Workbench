@@ -1,5 +1,5 @@
 /** Domain tools within the new Pi workbench; business state remains in native services. */
-import { renderMarkdown } from '../assets/document-format.js'
+import { renderMarkdown, summarizeChanges } from '../assets/document-format.js'
 import { mountBlueprintProduct } from '../blueprint-product-view.mjs'
 import { mountGeo } from '../geo-view.mjs'
 import { mountStarter } from '../starter-view.mjs'
@@ -18,7 +18,7 @@ export function mountModules({container,api,events={},toast=()=>{},discuss=()=>{
  const guard=fn=>async()=>{try{await fn()}catch(error){toast(error.message)}}
  const button=(label,action,cls='v2-tool-button')=>{const n=el('button',cls,label);n.type='button';n.onclick=guard(action);return n}
  const subscription=(name,callback)=>typeof events[name]==='function'?events[name](callback):()=>{}
- const state={kind:null,id:null,mode:null,revision:0,disposed:false,leaf:null,dirty:false,project:null,editor:null,draft:'',hash:null,documentStage:null,documentName:null,editorRevision:0,reader:true,version:null,review:null,task:null,taskList:[],taskMode:'plan',taskDraft:{title:'',input:'',projectPath:'',prdText:''},taskBusy:false,report:null,archive:null}
+ const state={kind:null,id:null,mode:null,revision:0,disposed:false,leaf:null,dirty:false,project:null,editor:null,draft:'',savedText:'',hash:null,documentStage:null,documentName:null,editorRevision:0,reader:true,version:null,review:null,task:null,taskList:[],taskMode:'plan',taskDraft:{title:'',input:'',projectPath:'',prdText:''},taskBusy:false,report:null,archive:null}
  const root=el('section','v2-modules'),header=el('header','v2-module-header'),title=el('h2'),navigation=el('nav','v2-module-navigation'),actions=el('div','v2-module-actions'),body=el('div','v2-module-body')
  const auxiliary=el('aside','v2-module-auxiliary');auxiliary.hidden=true
  header.append(title,actions);root.append(header,navigation,body,auxiliary);container.append(root);root.hidden=true
@@ -72,7 +72,7 @@ export function mountModules({container,api,events={},toast=()=>{},discuss=()=>{
  }
  function markdown(text){const article=el('article','markdown-content');article.innerHTML=renderMarkdown(text||'尚未生成内容。');return article}
  function details(label,children=[]){const n=el('details','v2-tool-details');n.append(el('summary','',label),...children);return n}
- function clearDocument(){state.hash=null;state.documentName=null;state.documentStage=state.project?.stage??0;state.draft='';state.dirty=false;state.review=null;state.version=null;state.reader=true;state.editorRevision++}
+ function clearDocument(){state.savedText='';state.hash=null;state.documentName=null;state.documentStage=state.project?.stage??0;state.draft='';state.dirty=false;state.review=null;state.version=null;state.reader=true;state.editorRevision++}
  async function showDiscovery(id,revision){
   const boot=await api('boot');if(revision!==state.revision||state.disposed)return
   if(id)state.project=await api('project',id)
@@ -117,7 +117,21 @@ export function mountModules({container,api,events={},toast=()=>{},discuss=()=>{
   if(!canLeave())return
   const revision=state.revision,editorRevision=++state.editorRevision,id=state.project.id,file=await api('readDocument',id,name)
   if(state.disposed||revision!==state.revision||editorRevision!==state.editorRevision||state.project?.id!==id||state.dirty)return
-  state.documentName=name;state.documentStage=stage;state.draft=file.content;state.hash=file.hash;state.reader=true;state.review=null;state.version=null;renderEditor()
+  state.documentName=name;state.documentStage=stage;state.draft=file.content;state.savedText=file.content;state.hash=file.hash;state.reader=true;state.review=null;state.version=null;renderEditor()
+ }
+ function changePreview(content){
+  const before=state.savedText
+  // Keep the editor responsive for large pasted reports; the full preview follows.
+  if(before.length+content.length>100000||before.split('\n').length+content.split('\n').length>3000)
+   return el('p','v2-tool-muted','文档较长，请直接核对下方完整预览。')
+  const {added,removed,lines,truncated}=summarizeChanges(before,content)
+  if(!added&&!removed)return el('p','v2-tool-muted','与已保存的正文一致。')
+  const sample=el('pre','v2-document-diff')
+  for(const {kind,text} of lines){
+   const tag=kind==='added'?'ins':kind==='removed'?'del':'span'
+   sample.append(el(tag,'',(kind==='added'?'+ ':kind==='removed'?'− ':'  ')+text+'\n'))
+  }
+  return details('与已保存的版本相比，新增 '+added+' 行，删除 '+removed+' 行'+(truncated?'（节选）':''),[sample])
  }
  function renderEditor(){
   const host=body.querySelector('[data-document-editor]');if(!host||!state.project)return;host.replaceChildren();const p=state.project,stage=state.documentStage??p.stage,name=state.documentName||`${String(stage+1).padStart(2,'0')}-${STAGES[stage]}.md`
@@ -126,11 +140,20 @@ export function mountModules({container,api,events={},toast=()=>{},discuss=()=>{
   const save=button('检查并保存',()=>{if(!state.draft.trim())throw new Error('文档不能为空');state.review={content:state.draft,hash:state.hash,stage,editorRevision:state.editorRevision};renderEditor()},'v2-tool-button primary');save.disabled=!state.dirty;toolbar.append(save)
   if(state.dirty)toolbar.append(button('放弃草稿',async()=>{state.dirty=false;if(state.documentName)await loadDocument(state.documentName,stage);else{clearDocument();renderEditor()}}));host.append(toolbar)
   if(state.reader)host.append(markdown(state.draft))
-  else{const area=el('textarea','v2-source-editor');area.setAttribute('aria-label','阶段文档源码');area.value=state.draft;area.oninput=()=>{state.draft=area.value;state.dirty=true;state.editorRevision++;state.review=null;save.disabled=false;const hint=toolbar.querySelector('.v2-tool-muted');if(hint)hint.textContent='草稿未保存'};host.append(area);state.editor=area}
-  if(state.review){const review=el('section','v2-save-review');review.append(el('h4','','保存前检查'),el('p','v2-tool-muted','保存只更新文档并保留旧版本，不会自动确认阶段。'),markdown(state.review.content),button('确认保存这个版本',async()=>{const input=state.review;if(!input||input.editorRevision!==state.editorRevision)throw new Error('草稿已改变，请重新检查');const id=p.id,revision=state.revision;const saved=await api('saveDocument',id,{content:input.content,hash:input.hash,stage:input.stage});if(revision!==state.revision)return;state.project=saved;state.review=null;const name=`${String(input.stage+1).padStart(2,'0')}-${STAGES[input.stage]}.md`;if(state.editorRevision!==input.editorRevision){const latest=await api('readDocument',id,name);if(revision!==state.revision)return;state.hash=latest.hash;state.documentName=name;state.dirty=true;toast('核对的版本已保存，新输入的草稿继续保留。');renderDiscovery();return}state.dirty=false;await loadDocument(name,input.stage);renderDiscovery()},'v2-tool-button primary'),button('继续修改',()=>{state.review=null;renderEditor()}));host.append(review)}
+  else{const area=el('textarea','v2-source-editor');area.setAttribute('aria-label','阶段文档源码');area.value=state.draft;area.oninput=()=>{state.draft=area.value;state.dirty=true;state.editorRevision++;state.review=null;save.disabled=false;history.disabled=true
+   host.querySelector('.v2-save-review')?.remove()
+   const gate=host.querySelector('.v2-phase-gate')
+   if(gate){
+    const check=gate.querySelector('input')
+    check.checked=false
+    check.disabled=true
+    gate.querySelector('button').disabled=true
+   }
+   const hint=toolbar.querySelector('.v2-tool-muted');if(hint)hint.textContent='草稿未保存'};host.append(area);state.editor=area}
+  if(state.review){const review=el('section','v2-save-review');review.append(el('h4','','保存前检查'),el('p','v2-tool-muted','保存只更新文档并保留旧版本，不会自动确认阶段。'),changePreview(state.review.content),markdown(state.review.content),button('确认保存这个版本',async()=>{const input=state.review;if(!input||input.editorRevision!==state.editorRevision)throw new Error('草稿已改变，请重新检查');const id=p.id,revision=state.revision;const saved=await api('saveDocument',id,{content:input.content,hash:input.hash,stage:input.stage});if(revision!==state.revision)return;state.project=saved;state.review=null;const name=`${String(input.stage+1).padStart(2,'0')}-${STAGES[input.stage]}.md`;if(state.editorRevision!==input.editorRevision){const latest=await api('readDocument',id,name);if(revision!==state.revision)return;state.hash=latest.hash;state.savedText=latest.content;state.documentName=name;state.dirty=true;toast('核对的版本已保存，新输入的草稿继续保留。');renderDiscovery();return}state.dirty=false;await loadDocument(name,input.stage);renderDiscovery()},'v2-tool-button primary'),button('继续修改',()=>{state.review=null;renderEditor()}));host.append(review)}
   if(state.version){const version=state.version;host.append(details(`历史正文 · ${new Date(version.createdAt).toLocaleString('zh-CN')}`,[markdown(version.content),button('载入历史版本为草稿',()=>{state.draft=version.content;state.dirty=true;state.reader=false;state.version=null;state.editorRevision++;renderEditor()})]))}
   if(stage===p.stage&&!p.completed){const gate=el('section','v2-phase-gate');gate.append(el('strong','','人工确认当前阶段'),el('p','v2-tool-muted','请核对证据、文档与实际结果，确认后才会进入下一阶段。'))
-   const check=el('input');check.type='checkbox';check.setAttribute('aria-label','我已核对当前阶段文档与证据');const label=el('label','v2-tool-check');label.append(check,el('span','','我已核对当前阶段文档与证据'));const confirm=button(stage===4?'确认完成产品流程':'确认并进入下一阶段',async()=>{if(!check.checked)throw new Error('请先人工核对');if(state.dirty)throw new Error('请先保存草稿');state.project=await api('confirm',p.id);clearDocument();renderDiscovery()},'v2-tool-button');confirm.disabled=!p.review||state.dirty;gate.append(label,confirm);host.append(gate)
+   const check=el('input');check.type='checkbox';check.disabled=!p.review||state.dirty;check.setAttribute('aria-label','我已核对当前阶段文档与证据');const label=el('label','v2-tool-check');label.append(check,el('span','','我已核对当前阶段文档与证据'));const confirm=button(stage===4?'确认完成产品流程':'确认并进入下一阶段',async()=>{if(!check.checked)throw new Error('请先人工核对');if(state.dirty)throw new Error('请先保存草稿');state.project=await api('confirm',p.id);clearDocument();renderDiscovery()},'v2-tool-button');confirm.disabled=!p.review||state.dirty;gate.append(label,confirm);host.append(gate)
   }
  }
  async function showVersions(){

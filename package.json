@@ -13,7 +13,7 @@
     "start": "node scripts/start.mjs",
     "build:ui": "node app/build-ui.mjs",
     "build:app": "node app/build-app.mjs",
-    "test": "node --test app/app-branding.test.mjs app/startup.test.mjs app/runtime-paths.test.mjs app/resume-clinic-loader.test.mjs app/v2/app.test.mjs app/v2/modules.test.mjs app/model-api.test.mjs app/model-ipc.test.mjs app/pi-execution-limits.test.mjs app/pi-cost-guard.test.mjs app/video-media.test.mjs",
+    "test": "node --test app/criteria-review.test.mjs app/app-branding.test.mjs app/startup.test.mjs app/runtime-paths.test.mjs app/resume-clinic-loader.test.mjs app/v2/app.test.mjs app/v2/modules.test.mjs app/model-api.test.mjs app/model-ipc.test.mjs app/pi-execution-limits.test.mjs app/pi-cost-guard.test.mjs app/video-media.test.mjs",
     "check:public": "node scripts/check-public.mjs",
     "site": "node scripts/serve-site.mjs"
   },

@@ -14,3 +14,8 @@
 @media(max-width:800px){.v2-module-header{align-items:flex-start;flex-direction:column;gap:12px}.v2-module-actions{justify-content:flex-start}.v2-module-body{padding:8px 16px 20px}.v2-module-navigation{padding:0 16px 10px}.v2-domain-leaf .bpf-body,.v2-domain-leaf .geo-layout{grid-template-columns:1fr}.v2-domain-leaf .geo-history{position:static;max-height:140px;overflow:auto}.v2-domain-leaf .stk-layout{grid-template-columns:150px minmax(0,1fr)}}
 
 .v2-module-auxiliary>div>.v2-tool-button{display:block;text-align:left;width:100%;margin:7px 0}.v2-domain-leaf .bp-task{font:inherit;font-size:12px}.v2-modules .v2-tool-form .v2-tool-button{margin-right:8px}
+
+.v2-save-review .v2-document-diff{max-height:18rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;text-align:left}
+.v2-document-diff ins,.v2-document-diff del{color:inherit;text-decoration:none}
+.v2-document-diff ins{background:rgba(47,164,90,.18)}
+.v2-document-diff del{background:rgba(222,78,75,.16)}

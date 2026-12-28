@@ -80,3 +80,30 @@ test('preserved product, development, GEO, task and stage composers receive the 
  }
  assert.equal(f.calls.some(([name])=>['piSend','send','starterSend','blueprintStart','blueprintProductStart','geoGenerate'].includes(name)),false)
 })
+
+test('a review compares the saved text and a new edit invalidates the old review and approval',async t=>{
+ const {view,button,calls,dom}=fixture(t)
+ await view.open({kind:'discovery',id:'d1'})
+ button('编辑源码').click()
+ const approval=document.querySelector('.v2-phase-gate input')
+ approval.checked=true
+ const type=text=>{
+  const editor=document.querySelector('[aria-label="阶段文档源码"]')
+  editor.value=text
+  editor.dispatchEvent(new dom.window.Event('input'))
+ }
+ type('# 当前需求\n\n新内容 <em>只看文本</em>\n')
+ assert.equal(approval.checked,false)
+ assert.equal(approval.disabled,true)
+ assert.equal(button('确认并进入下一阶段').disabled,true)
+ assert.equal(button('版本历史').disabled,true)
+ button('检查并保存').click()
+ const review=document.querySelector('.v2-save-review')
+ assert.match(review.querySelector('summary').textContent,/新增 1 行，删除 1 行/)
+ assert.match(review.querySelector('del').textContent,/已有正文/)
+ assert.match(review.querySelector('ins').textContent,/<em>只看文本<\/em>/)
+ assert.equal(review.querySelector('ins em'),null)
+ type('# 再修改一处')
+ assert.equal(button('确认保存这个版本'),undefined)
+ assert.equal(calls.some(([name])=>name==='saveDocument'||name==='confirm'),false)
+})
