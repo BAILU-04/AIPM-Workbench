@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="134" height="40" viewBox="0 0 134 40" role="img" aria-labelledby="title">
+  <title id="title">验收一份 PRD</title>
+  <g font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+    <rect x="0.5" y="0.5" width="133" height="39" rx="9" fill="#294838" stroke="#294838"/>
+    <g transform="translate(7 11) scale(0.75)"><path d="M15 5H18Q20 5 20 7V20H4V5H9 M9 3H15V7H9Z M8 13L11 16 16 11" stroke="#ffffff" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" /></g>
+    <text x="32" y="25" font-size="14" fill="#ffffff" font-weight="630" text-anchor="start" letter-spacing="0">验收一份 PRD</text>
+  </g>
+</svg>
