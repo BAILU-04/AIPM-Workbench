@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="docs/assets/cover.svg" width="100%" alt="ORVYN · 让想法进入实际执行" />
+# AIPM Workbench · ORVYN
 
-**面向 AI 产品经理的 AI 产品研发助手**
+**柴佳丽 · 项目发起人、AI 产品经理**
 
-一句需求之后，继续读写文件、运行代码、操作支持的应用，交付能查看和修改的结果。
+面向产品经理的 macOS 研发工作台，把需求、执行记录和待验收的产物放在同一个项目里。
 
-[**打开完整介绍与任务回放 ↗**](https://bailu-04.github.io/AIPM-Workbench/) · [完整功能](#可以交给-orvyn-的工作) · [实际验证](docs/EVIDENCE.md) · [产品设计](docs/PRODUCT.md) · [面试讲解](docs/INTERVIEW.md)
+[**体验 PRD 验收 ↗**](https://bailu-04.github.io/#case-aipm) · [任务回放](https://bailu-04.github.io/AIPM-Workbench/) · [产品设计](docs/PRODUCT.md) · [实际验证](docs/EVIDENCE.md) · [运行说明](#验证与运行)
 
 [![Source checks](https://github.com/BAILU-04/AIPM-Workbench/actions/workflows/check.yml/badge.svg)](https://github.com/BAILU-04/AIPM-Workbench/actions/workflows/check.yml)
 ![macOS](https://img.shields.io/badge/macOS-Desktop-202626?style=flat-square&logo=apple&logoColor=white)
@@ -14,6 +14,35 @@
 ![Harness](https://img.shields.io/badge/Agent_Harness-Application-64846A?style=flat-square)
 
 </div>
+
+## Agent 完成任务，谁来验收？
+
+<a href="https://bailu-04.github.io/#case-aipm"><img align="right" width="34%" src="https://raw.githubusercontent.com/BAILU-04/BAILU-04/73940691b158fc00f038c68c26d7ba2793f04388/assets/demos/aipm.gif" alt="PRD 验收演示。比较两种待办处理规则，修改验收标准后重新确认。"></a>
+
+**我遇到的问题**　Agent 说“已完成”，我还得翻聊天记录、找文件、核对测试结果。尤其是需求刚改过时，很难判断上一版的验收结论还能不能用。
+
+**我设计的验收流程**　我发起了这个项目，梳理出 <strong>17 条需求</strong>，将研发拆成六个阶段。程序记录运行结果和产物，验收人看过证据后再决定继续、修改或暂停。
+
+**版本验证**　Agent Blueprint 从 V1 推进到 V2，完成两次运行，旧版输出仍可查看。静态审阅保留了 <code>needs_review</code> 标记。即使程序跑完，用户也能看见这份代码仍待复核。
+
+**[验收一份 PRD →](https://bailu-04.github.io/#case-aipm)**
+
+<br clear="all">
+
+### 一句缺少负责人的需求，该进开发排期吗？
+
+> 周五前小林要交新版原型。登录页文案也要改。
+
+第二句没有负责人和截止日。让 AI 顺着上文填写，可能把任务错派给小林。删掉这一句，又会漏掉一项真实需求。我设计的规则是让 AI 只提取原话里明确的信息，验收人根据文档用途决定怎样处理缺项。
+
+| 这份文档接下来要做什么 | 我给出的选择 | 验收时核对 |
+| --- | --- | --- |
+| 评审需求，防止遗漏 | 保留并标记 | 两条需求都在，文案任务的负责人和日期显示为“待确认” |
+| 安排开发，避免错派 | 暂存到待确认区 | 只有原型进入执行清单，文案任务仍可找回 |
+
+**改动之后还要再确认一次。** 在演示里勾选“验收标准符合我的要求”，再改写验收标准。原勾选会取消，避免新版本沿用旧结论。
+
+**验证范围**　上面是示例访谈，页面使用预设内容。真实开发流程已验证起始阶段的读取、评分维度和报告工具。六个阶段的完整人工验收仍待记录。两次运行来自独立的 Blueprint 任务。[查看验证记录](docs/EVIDENCE.md) · [查看全部工作区](#可以交给-orvyn-的工作)
 
 ## 从一个需求，推进到实际产物
 
@@ -23,7 +52,7 @@ ORVYN 是一款面向 AI 产品经理的桌面 AI 研发助手，基于 Pi Agent
 
 <img src="docs/assets/overview.png" alt="ORVYN 实际主界面，独立演示工作区" width="100%" />
 
-**柴佳丽主导产品定位、需求、交互、宿主控制与业务适配，通过 AI 辅助开发实现。** Pi 与专用开源项目承担各自的框架或工具职责，保留来源与许可证。
+我负责产品定位、需求选择、交互设计和迭代验收，并借助 AI 编程工具整合各模块。工作台负责权限、任务状态和业务适配，Pi 提供 Agent 执行能力。各组件的来源与许可见[第三方说明](THIRD_PARTY_NOTICES.md)。
 
 ## 它怎样把任务往下做
 
@@ -99,16 +128,20 @@ PRD 体检 → 技术适配 → 后端 MVP → 正式前端 → 上线部署 →
 
 ## 我在项目中负责的产品工作
 
+首批需求来自我的持续试用。我将配置分散、任务中断和结果难找的问题整理成需求和验收条件，形成了 [18 条初始评测用例](docs/PRODUCT.md)。下一轮我会用相同输入对比不同模型，记录任务是否完成、需要几次人工修改，以及耗时和费用。外部用户能否独立完成任务，仍需另行验证。
+
 | 工作 | 具体内容 | 可展示的结果 |
 | --- | --- | --- |
 | 需求与范围 | 从持续试用中整理配置分散、流程断开、结果难找和执行中断问题 | 需求、验收条件与任务优先级 |
 | 信息架构与交互 | 确定主聊天、侧栏和专页关系，统一视频制作与预览 | 当前工作台与任务场景页 |
 | Agent 产品设计 | 选择 Pi，明确模型与宿主分工，设计配置、工具和任务控制 | Harness、业务适配与真实执行记录 |
-| 评测与迭代 | 分开判断执行结果、产物质量与用户认可，持续处理失败 | 54 项检查、匿名能力验证及评测规范初稿 |
+| 评测与迭代 | 分开判断执行结果、产物质量与用户认可，持续处理失败 | 54 项自动化检查、匿名能力验证与评测规范初稿 |
 
 [阅读详细产品案例](docs/PRODUCT.md) · [使用面试讲解与问答](docs/INTERVIEW.md)
 
 ## Agent Harness 架构
+
+<img src="docs/assets/cover.svg" width="100%" alt="ORVYN · 让想法进入实际执行" />
 
 ```mermaid
 flowchart TB
