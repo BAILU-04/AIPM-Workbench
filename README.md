@@ -9,7 +9,7 @@
   <a href="https://bailu-04.github.io/AIPM-Workbench/"><img src="docs/readme/openProject.svg" alt="任务回放" width="110"></a>
 </p>
 
-<p align="center"><a href="docs/PRODUCT.md">产品设计</a> · <a href="#可以交给-orvyn-的工作">工作区</a> · <a href="docs/EVIDENCE.md">验收记录</a> · <a href="#验证与运行">运行说明</a></p>
+<p align="center"><strong><a href="https://github.com/BAILU-04/AIPM-Workbench/releases/download/v0.4.1/AIPM-Workbench-0.4.1-macOS-arm64.dmg" title="ORVYN 0.4.1 · Apple 芯片 · macOS 14+ · 未公证">下载 Mac 版 ↓</a></strong> · <a href="docs/PRODUCT.md">产品设计</a> · <a href="#可以交给-orvyn-的工作">工作区</a> · <a href="docs/EVIDENCE.md">验收记录</a> · <a href="#验证与运行">运行说明</a></p>
 
 ## Agent 完成任务，谁来验收？
 
@@ -195,12 +195,16 @@ Pi 提供 Agent 执行框架。ORVYN 在应用层组织任务、控制和结果�
 
 ## 验证与运行
 
+**[下载 Mac 版 0.4.1（DMG）](https://github.com/BAILU-04/AIPM-Workbench/releases/download/v0.4.1/AIPM-Workbench-0.4.1-macOS-arm64.dmg)**　Apple 芯片 · macOS 14+ · [安装说明和 SHA-256 校验](https://github.com/BAILU-04/AIPM-Workbench/releases/tag/v0.4.1)
+
+打开镜像，将 ORVYN 拖入「应用程序」。这是本地签名、未经 Apple 公证的预览版。应用名为 ORVYN，已内置 Node.js。模型连接需自行配置，文档提取等可选模块的 Python 环境见[运行说明](docs/SETUP.md)。
+
 [![Source checks](https://github.com/BAILU-04/AIPM-Workbench/actions/workflows/check.yml/badge.svg)](https://github.com/BAILU-04/AIPM-Workbench/actions/workflows/check.yml)
 ![macOS](https://img.shields.io/badge/macOS-Desktop-202626?style=flat-square&logo=apple&logoColor=white)
 ![Pi Agent](https://img.shields.io/badge/Pi_Agent-Execution-64846A?style=flat-square)
 ![Harness](https://img.shields.io/badge/Agent_Harness-Application-64846A?style=flat-square)
 
-独立仓库的 **54 项自动化检查通过**，macOS 原生界面编译与独立启动已验证，GitHub CI 和介绍页部署成功。检查范围与既有任务记录见 [验证文档](docs/VALIDATION.md) 和 [能力证据](docs/EVIDENCE.md)。模型质量和真实任务效果按具体结果核对。
+独立仓库的 **59 项自动化检查通过**，macOS 原生界面编译与独立启动已验证，GitHub CI 和介绍页部署成功。检查范围与既有任务记录见 [验证文档](docs/VALIDATION.md) 和 [能力证据](docs/EVIDENCE.md)。模型质量和真实任务效果按具体结果核对。
 
 ```bash
 git clone https://github.com/BAILU-04/AIPM-Workbench.git
