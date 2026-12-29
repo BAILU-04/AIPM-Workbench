@@ -14,14 +14,14 @@ const bundle = join(workspace, 'ORVYN.app')
 mkdirSync(workspace, { recursive: true })
 if (!existsSync(bundle)) execFileSync('/usr/bin/ditto', [dirname(dirname(dirname(electron))), bundle])
 const plist = join(bundle, 'Contents/Info.plist')
-for (const [key, value] of Object.entries({ CFBundleIdentifier: 'local.personal.aipm.workbench', CFBundleName: 'ORVYN', CFBundleDisplayName: 'ORVYN', CFBundleExecutable: 'AIPMWorkbench', CFBundleIconFile: 'AIPM.icns', CFBundleShortVersionString: '0.4.0', CFBundleVersion: '0.4.0', LSApplicationCategoryType: 'public.app-category.productivity' })) {
+for (const [key, value] of Object.entries({ CFBundleIdentifier: 'local.personal.aipm.workbench', CFBundleName: 'ORVYN', CFBundleDisplayName: 'ORVYN', CFBundleExecutable: 'AIPMWorkbench', CFBundleIconFile: 'AIPM.icns', CFBundleShortVersionString: '0.4.1', CFBundleVersion: '0.4.1', LSApplicationCategoryType: 'public.app-category.productivity' })) {
   execFileSync('/usr/bin/plutil', ['-replace', key, '-string', value, plist])
 }
 const quote = value => `'${value.replaceAll("'", "'\\''")}'`
 const launcher = `#!/bin/sh\nunset ELECTRON_RUN_AS_NODE\nexport AIPM_NODE=${quote(process.execPath)}\nexport PATH=${quote(dirname(process.execPath))}:$PATH\naipm_binary_dir=$(CDPATH= cd -P "$(dirname "$0")" && pwd) || exit 1\ncd ${quote(directory)} || exit 1\nexec "$aipm_binary_dir/Electron" ${quote(directory)} "$@"\n`
 writeFileSync(join(bundle, 'Contents/MacOS/AIPMWorkbench'), launcher, { mode: 0o755 })
 copyFileSync(join(directory, 'assets/AIPM.icns'), join(bundle, 'Contents/Resources/AIPM.icns'))
-writeFileSync(join(bundle, 'Contents/Resources/aipm-local.json'), JSON.stringify({ directory, version: '0.4.0', kind: 'local-workspace-app' }))
+writeFileSync(join(bundle, 'Contents/Resources/aipm-local.json'), JSON.stringify({ directory, version: '0.4.1', kind: 'local-workspace-app' }))
 execFileSync('/usr/bin/codesign', ['--force', '--deep', '--sign', '-', bundle], { stdio: 'pipe' })
 execFileSync('/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister', ['-f', bundle])
 console.log(bundle)
