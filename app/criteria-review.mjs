@@ -13,3 +13,5 @@ export function acceptCriteria(previous, policy, rule, input) {
   const ruleChanged = Boolean(previous && previous.rule !== rule)
   return Object.freeze({revision, policy, rule, criteria, ruleChanged, delta:Object.freeze(delta)})
 }
+
+export { reviewSignals } from './review-signals.mjs'

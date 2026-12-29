@@ -114,3 +114,5 @@ export function summarizeChanges(before, after) {
   }
   return { added, removed, lines, truncated }
 }
+
+export { reviewSignals } from './review-signals.mjs'

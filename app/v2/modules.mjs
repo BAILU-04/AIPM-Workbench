@@ -1,5 +1,5 @@
 /** Domain tools within the new Pi workbench; business state remains in native services. */
-import { renderMarkdown, summarizeChanges } from '../assets/document-format.js'
+import { renderMarkdown, summarizeChanges, reviewSignals } from '../assets/document-format.js'
 import { mountBlueprintProduct } from '../blueprint-product-view.mjs'
 import { mountGeo } from '../geo-view.mjs'
 import { mountStarter } from '../starter-view.mjs'
@@ -150,7 +150,59 @@ export function mountModules({container,api,events={},toast=()=>{},discuss=()=>{
     gate.querySelector('button').disabled=true
    }
    const hint=toolbar.querySelector('.v2-tool-muted');if(hint)hint.textContent='草稿未保存'};host.append(area);state.editor=area}
-  if(state.review){const review=el('section','v2-save-review');review.append(el('h4','','保存前检查'),el('p','v2-tool-muted','保存只更新文档并保留旧版本，不会自动确认阶段。'),changePreview(state.review.content),markdown(state.review.content),button('确认保存这个版本',async()=>{const input=state.review;if(!input||input.editorRevision!==state.editorRevision)throw new Error('草稿已改变，请重新检查');const id=p.id,revision=state.revision;const saved=await api('saveDocument',id,{content:input.content,hash:input.hash,stage:input.stage});if(revision!==state.revision)return;state.project=saved;state.review=null;const name=`${String(input.stage+1).padStart(2,'0')}-${STAGES[input.stage]}.md`;if(state.editorRevision!==input.editorRevision){const latest=await api('readDocument',id,name);if(revision!==state.revision)return;state.hash=latest.hash;state.savedText=latest.content;state.documentName=name;state.dirty=true;toast('核对的版本已保存，新输入的草稿继续保留。');renderDiscovery();return}state.dirty=false;await loadDocument(name,input.stage);renderDiscovery()},'v2-tool-button primary'),button('继续修改',()=>{state.review=null;renderEditor()}));host.append(review)}
+  if(state.review){
+   const snapshot=state.review
+   const review=el('section','v2-save-review')
+   const signals=reviewSignals(state.savedText,snapshot.content)
+   const tick=el('input')
+   tick.type='checkbox'
+   let saving=false
+   const confirm=button('确认保存这个版本',async()=>{
+    if(saving)return
+    if(state.review!==snapshot||snapshot.editorRevision!==state.editorRevision)throw new Error('草稿已改变，请重新检查')
+    if(signals.length&&!tick.checked)throw new Error('请先核对关键改动')
+    const id=p.id,revision=state.revision
+    const {content,hash,stage}=snapshot
+    saving=true
+    confirm.disabled=tick.disabled=true
+    try{
+     const saved=await api('saveDocument',id,{content,hash,stage})
+     if(revision!==state.revision||state.disposed)return
+     state.project=saved
+     state.review=null
+     const name=`${String(stage+1).padStart(2,'0')}-${STAGES[stage]}.md`
+     if(state.editorRevision!==snapshot.editorRevision){
+      const latest=await api('readDocument',id,name)
+      if(revision!==state.revision||state.disposed)return
+      state.hash=latest.hash
+      state.savedText=latest.content
+      state.documentName=name
+      state.dirty=true
+      toast('核对的版本已保存，新输入的草稿继续保留。')
+      renderDiscovery()
+      return
+     }
+     state.dirty=false
+     await loadDocument(name,stage)
+     renderDiscovery()
+    }finally{
+     saving=false
+     tick.disabled=false
+     confirm.disabled=signals.length>0&&!tick.checked
+    }
+   },'v2-tool-button primary')
+   review.append(el('h4','','保存前检查'),el('p','v2-tool-muted','保存只更新文档并保留旧版本，不会自动确认阶段。'))
+   if(signals.length){
+    for(const note of signals)review.append(el('p','v2-review-signal',note))
+    const label=el('label','v2-review-signal')
+    confirm.disabled=true
+    tick.onchange=()=>{confirm.disabled=!tick.checked}
+    label.append(tick,' 已核对以上改动')
+    review.append(label)
+   }
+   review.append(changePreview(snapshot.content),markdown(snapshot.content),confirm,button('继续修改',()=>{state.review=null;renderEditor()}))
+   host.append(review)
+  }
   if(state.version){const version=state.version;host.append(details(`历史正文 · ${new Date(version.createdAt).toLocaleString('zh-CN')}`,[markdown(version.content),button('载入历史版本为草稿',()=>{state.draft=version.content;state.dirty=true;state.reader=false;state.version=null;state.editorRevision++;renderEditor()})]))}
   if(stage===p.stage&&!p.completed){const gate=el('section','v2-phase-gate');gate.append(el('strong','','人工确认当前阶段'),el('p','v2-tool-muted','请核对证据、文档与实际结果，确认后才会进入下一阶段。'))
    const check=el('input');check.type='checkbox';check.disabled=!p.review||state.dirty;check.setAttribute('aria-label','我已核对当前阶段文档与证据');const label=el('label','v2-tool-check');label.append(check,el('span','','我已核对当前阶段文档与证据'));const confirm=button(stage===4?'确认完成产品流程':'确认并进入下一阶段',async()=>{if(!check.checked)throw new Error('请先人工核对');if(state.dirty)throw new Error('请先保存草稿');state.project=await api('confirm',p.id);clearDocument();renderDiscovery()},'v2-tool-button');confirm.disabled=!p.review||state.dirty;gate.append(label,confirm);host.append(gate)

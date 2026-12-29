@@ -19,3 +19,5 @@
 .v2-document-diff ins,.v2-document-diff del{color:inherit;text-decoration:none}
 .v2-document-diff ins{background:rgba(47,164,90,.18)}
 .v2-document-diff del{background:rgba(222,78,75,.16)}
+.v2-save-review .v2-review-signal { display:block; margin:5px 0; padding:6px 10px; border-inline-start:3px solid #bc8a32; background:rgba(212,153,37,.09); overflow-wrap:anywhere; }
+.v2-save-review label.v2-review-signal { cursor:pointer; font-weight:600; }

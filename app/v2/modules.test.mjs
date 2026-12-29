@@ -107,3 +107,28 @@ test('a review compares the saved text and a new edit invalidates the old review
  assert.equal(button('确认保存这个版本'),undefined)
  assert.equal(calls.some(([name])=>name==='saveDocument'||name==='confirm'),false)
 })
+
+test('save review calls out quantities and invalidates sign-off after another edit',async t=>{
+ const {view,button,calls,dom}=fixture(t)
+ await view.open({kind:'discovery',id:'d1'})
+ button('编辑源码').click()
+ const edit=value=>{
+  const input=document.querySelector('[aria-label="阶段文档源码"]')
+  input.value=value
+  input.dispatchEvent(new dom.window.Event('input'))
+  button('检查并保存').click()
+ }
+ edit('必须在 5 秒内完成')
+ assert.match(document.querySelector('.v2-review-signal').textContent,/5秒/)
+ assert.ok(button('确认保存这个版本').disabled)
+ button('确认保存这个版本').click()
+ assert.ok(!calls.some(c=>c[0]==='saveDocument'))
+ document.querySelector('.v2-review-signal input').click()
+ assert.equal(button('确认保存这个版本').disabled,false)
+ edit('必须在 3 秒内完成')
+ assert.ok(button('确认保存这个版本').disabled)
+ document.querySelector('.v2-review-signal input').click()
+ button('确认保存这个版本').click()
+ await settle()
+ assert.equal(calls.filter(c=>c[0]==='saveDocument').length,1)
+})

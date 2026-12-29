@@ -13,7 +13,7 @@
 
 ## Agent 完成任务，谁来验收？
 
-<a href="https://bailu-04.github.io/#case-aipm"><img align="right" width="36%" src="https://raw.githubusercontent.com/BAILU-04/BAILU-04/7bd3be6be1cdc8a5382a46e6f3f190a724fa9f3b/assets/demos/aipm.gif" alt="PRD 验收演示。比较两种待办处理规则，重新验收并查看两版差异。"></a>
+<a href="https://bailu-04.github.io/#case-aipm"><img align="right" width="36%" src="https://raw.githubusercontent.com/BAILU-04/BAILU-04/dba172decfb794a51b8f35b17a747550238a8a55/assets/demos/aipm.gif" alt="AIPM Workbench · 对比两种处理规则，新增 2 项缺失提示，复核改动并对照两版 PRD。"></a>
 
 <sub><strong>柴佳丽</strong>　/　项目发起人、AI 产品经理</sub>
 
@@ -23,7 +23,7 @@
 
 **版本验证**　Agent Blueprint 从 V1 推进到 V2，完成两次运行，旧版输出仍可查看。静态审阅保留了 <code>needs_review</code> 标记。即使程序跑完，用户也能看见这份代码仍待复核。
 
-**亲手复核**　网页案例里，先保留缺项，再改成暂存。重新验收后可以[逐字对比两版标准](app/criteria-review.mjs)。桌面端「阶段文档」会在保存前列出增删行，继续修改会清除旧确认。
+**亲手复核**　在验收标准末尾补一句“导出前必须提示 2 项缺失”。页面会标出新增的“必须”和“2 项”，撤销刚才的勾选。重新验收后，可以[逐字对比两版标准](app/criteria-review.mjs)。桌面端保存文档前也会提示关键变化。
 
 **[打开访谈纪要验收演示 →](https://bailu-04.github.io/#case-aipm)**
 
